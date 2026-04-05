@@ -3,80 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Meu To Do</title>
+    <title>Meu To Do - Pescador</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
-        body { 
-            background-color: #000000; 
-            color: #ffffff; 
-            font-family: 'Inter', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .task-card { 
-            background-color: #121212; 
-            border-radius: 12px; 
-            border: 1px solid #222;
-            transition: all 0.2s ease;
-        }
-        .task-card:active { transform: scale(0.98); background-color: #1a1a1a; }
-        .btn-circle {
-            width: 45px;
-            height: 45px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: #1f1f1f;
-            border: 1px solid #333;
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { background-color: #000; color: #fff; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .glass-card { background: rgba(25, 25, 25, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.05); border-radius: 20px; }
+        .nav-blur { background: rgba(10, 10, 10, 0.8); backdrop-filter: blur(15px); }
+        .btn-grad { background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); }
+        .active-tab { color: #3b82f6 !important; opacity: 1 !important; }
+        input, select, textarea { background: #1a1a1a !important; border: 1px solid #333 !important; color: white !important; border-radius: 10px !important; }
     </style>
 </head>
-<body class="p-5 pb-28">
+<body class="p-5 pb-32">
 
     <header class="flex justify-between items-center mb-8 pt-4">
         <div>
-            <h1 class="text-3xl font-bold tracking-tight">Meu To Do</h1>
-            <p id="data-display" class="text-gray-500 text-sm font-medium mt-1 uppercase tracking-widest"></p>
+            <h1 id="titulo-pagina" class="text-3xl font-bold tracking-tight">Meu To Do</h1>
+            <p id="subtitulo" class="text-gray-500 text-xs font-medium mt-1 uppercase tracking-widest">Carregando...</p>
         </div>
-        <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center font-bold">
-            C
-        </div>
+        <div class="w-10 h-10 rounded-full border border-gray-800 flex items-center justify-center font-bold text-blue-500">C</div>
     </header>
 
-    <div id="lista-atividades" class="space-y-3">
-        <div class="animate-pulse flex space-x-4 p-4">
-            <div class="flex-1 space-y-4 py-1">
-                <div class="h-4 bg-gray-800 rounded w-3/4"></div>
-                <div class="space-y-2">
-                    <div class="h-4 bg-gray-800 rounded"></div>
-                    <div class="h-4 bg-gray-800 rounded w-5/6"></div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <main id="conteudo-principal" class="space-y-4">
+        </main>
 
-    <nav class="fixed bottom-0 left-0 right-0 bg-black/80 backdrop-blur-md border-t border-white/10 px-8 py-4 flex justify-between items-center z-50">
-        <button class="text-blue-500 flex flex-col items-center">
-            <i class="fas fa-list-ul text-xl"></i>
-            <span class="text-[10px] mt-1 font-bold">Tarefas</span>
+    <nav class="fixed bottom-0 left-0 right-0 nav-blur border-t border-white/5 px-6 py-4 flex justify-between items-center z-50">
+        <button onclick="mudarTela('agenda')" id="tab-agenda" class="flex flex-col items-center text-gray-500 transition-all">
+            <i class="fas fa-calendar-check text-xl"></i>
+            <span class="text-[10px] mt-1 font-bold">Agenda</span>
         </button>
-        <button class="text-gray-500 flex flex-col items-center opacity-50">
-            <i class="fas fa-chart-pie text-xl"></i>
+        <button onclick="mudarTela('mesa')" id="tab-mesa" class="flex flex-col items-center text-gray-500 opacity-60">
+            <i class="fas fa-briefcase text-xl"></i>
             <span class="text-[10px] mt-1 font-bold">Mesa</span>
         </button>
-        <button class="bg-blue-600 w-12 h-12 rounded-full flex items-center justify-center -mt-10 shadow-lg shadow-blue-900/40 border-4 border-black">
+        
+        <button onclick="mudarTela('captura')" class="btn-grad w-14 h-14 rounded-2xl flex items-center justify-center -mt-12 shadow-xl shadow-blue-900/20 border-4 border-black">
             <i class="fas fa-plus text-white text-xl"></i>
         </button>
-        <button class="text-gray-500 flex flex-col items-center opacity-50">
-            <i class="fas fa-file-alt text-xl"></i>
+
+        <button onclick="mudarTela('fichas')" id="tab-fichas" class="flex flex-col items-center text-gray-500 opacity-60">
+            <i class="fas fa-file-invoice text-xl"></i>
             <span class="text-[10px] mt-1 font-bold">Fichas</span>
         </button>
-        <button class="text-gray-500 flex flex-col items-center opacity-50">
-            <i class="fas fa-cog text-xl"></i>
-            <span class="text-[10px] mt-1 font-bold">Ajustes</span>
+        <button onclick="mudarTela('diario')" id="tab-diario" class="flex flex-col items-center text-gray-500 opacity-60">
+            <i class="fas fa-book-open text-xl"></i>
+            <span class="text-[10px] mt-1 font-bold">Diário</span>
         </button>
     </nav>
 
@@ -85,60 +59,94 @@
         const SUPABASE_KEY = "sb_publishable_lWTV-2xQxwJlIAEn-zj_vg_z75OgB4k";
         const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        // Atualiza a data no topo
-        const opcoes = { weekday: 'long', day: 'numeric', month: 'short' };
-        document.getElementById('data-display').innerText = new Date().toLocaleDateString('pt-BR', opcoes);
+        let telaAtual = 'agenda';
 
-        async function carregarTarefas() {
-            const { data, error } = await _supabase
-                .from('empresas_mestre')
-                .select('*')
-                .eq('status_lead', 'Em Prospecção');
+        async function mudarTela(tela) {
+            telaAtual = tela;
+            const container = document.getElementById('conteudo-principal');
+            const titulo = document.getElementById('titulo-pagina');
+            const subtitulo = document.getElementById('subtitulo');
+            
+            // Atualizar UI do Menu
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active-tab'));
+            document.getElementById(`tab-${tela}`)?.classList.add('active-tab');
 
-            const lista = document.getElementById('lista-atividades');
-            lista.innerHTML = '';
+            container.innerHTML = '<div class="text-center py-20 opacity-50">Carregando...</div>';
 
-            if (data.length === 0) {
-                lista.innerHTML = '<div class="text-center text-gray-600 mt-20">Nenhuma tarefa pendente hoje.</div>';
-                return;
+            if (tela === 'agenda') {
+                titulo.innerText = "Meu To Do";
+                subtitulo.innerText = new Date().toLocaleDateString('pt-BR', {weekday: 'long', day: 'numeric', month: 'short'});
+                await carregarAgenda();
+            } else if (tela === 'mesa') {
+                titulo.innerText = "Mesa";
+                subtitulo.innerText = "Triagem de Alvos";
+                await carregarMesa();
+            } else if (tela === 'fichas') {
+                titulo.innerText = "Fichas";
+                subtitulo.innerText = "Prontos para Cadastro";
+                container.innerHTML = '<p class="text-gray-500 text-center py-20">Nenhuma ficha pendente.</p>';
+            } else if (tela === 'diario') {
+                titulo.innerText = "Diário";
+                subtitulo.innerText = "Notas de Campo";
+                container.innerHTML = '<p class="text-gray-500 text-center py-20">Histórico de visitas vazio.</p>';
             }
+        }
+
+        async function carregarAgenda() {
+            const { data } = await _supabase.from('empresas_mestre').select('*').eq('status_lead', 'Em Prospecção');
+            const container = document.getElementById('conteudo-principal');
+            container.innerHTML = '';
+            
+            if (!data.length) container.innerHTML = '<p class="text-center py-20 text-gray-600">Agenda vazia!</p>';
+            
+            data.forEach(item => {
+                container.innerHTML += `
+                    <div class="glass-card p-5 mb-4">
+                        <div class="flex justify-between items-start mb-3">
+                            <h2 class="text-lg font-bold text-white leading-tight w-4/5">${item.razao_social}</h2>
+                            <span class="text-[9px] bg-blue-500/20 text-blue-400 px-2 py-1 rounded-md border border-blue-500/30">ATIVO</span>
+                        </div>
+                        <p class="text-gray-400 text-xs mb-5"><i class="fas fa-map-marker-alt text-blue-500 mr-2"></i>${item.bairro || 'Manaus'}</p>
+                        <div class="flex gap-3">
+                            <button onclick="abrirMapa('${item.logradouro}, ${item.numero}')" class="w-12 h-12 rounded-xl bg-gray-800 flex items-center justify-center text-blue-400"><i class="fas fa-location-arrow"></i></button>
+                            <button class="w-12 h-12 rounded-xl bg-gray-800 flex items-center justify-center text-yellow-500"><i class="far fa-sticky-note"></i></button>
+                            <button onclick="finalizar('${item.cnpj}')" class="flex-1 bg-white text-black font-bold rounded-xl text-sm">CONCLUIR</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        async function carregarMesa() {
+            const { data } = await _supabase.from('empresas_mestre').select('*').eq('status_lead', 'Triagem');
+            const container = document.getElementById('conteudo-principal');
+            container.innerHTML = '';
 
             data.forEach(item => {
-                const html = `
-                    <div class="task-card p-4">
-                        <div class="flex justify-between items-start mb-2">
-                            <h2 class="text-lg font-semibold text-white leading-tight">${item.razao_social}</h2>
-                            <span class="text-[10px] text-gray-500 font-bold border border-gray-800 px-2 py-0.5 rounded uppercase">Diesel</span>
-                        </div>
-                        <p class="text-gray-400 text-sm mb-4"><i class="fas fa-map-marker-alt text-blue-500 mr-2"></i>${item.bairro || 'Manaus'}</p>
-                        
-                        <div class="flex gap-2">
-                            <button onclick="abrirMapa('${item.logradouro}, ${item.numero}')" class="btn-circle text-blue-400">
-                                <i class="fas fa-location-arrow"></i>
-                            </button>
-                            <button class="btn-circle text-yellow-500">
-                                <i class="far fa-sticky-note"></i>
-                            </button>
-                            <button onclick="finalizar('${item.cnpj}')" class="flex-1 bg-white text-black font-bold rounded-full text-sm">
-                                CONCLUIR
-                            </button>
-                        </div>
-                    </div>
-                `;
-                lista.innerHTML += html;
+                container.innerHTML += `
+                    <div class="glass-card p-4 mb-3">
+                        <h2 class="font-bold text-white mb-1">${item.razao_social}</h2>
+                        <p class="text-gray-500 text-xs mb-4">${item.municipio} - ${item.uf}</p>
+                        <button onclick="enviarParaRua('${item.cnpj}')" class="w-full py-3 bg-blue-600 rounded-xl font-bold text-sm">ENVIAR PARA RUA</button>
+                    </div>`;
             });
+        }
+
+        async function enviarParaRua(cnpj) {
+            await _supabase.from('empresas_mestre').update({ status_lead: 'Em Prospecção' }).eq('cnpj', cnpj);
+            mudarTela('mesa');
+        }
+
+        async function finalizar(cnpj) {
+            await _supabase.from('empresas_mestre').update({ status_lead: 'Viável' }).eq('cnpj', cnpj);
+            mudarTela('agenda');
         }
 
         function abrirMapa(end) {
             window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(end)}`, '_blank');
         }
 
-        async function finalizar(cnpj) {
-            await _supabase.from('empresas_mestre').update({ status_lead: 'Viável' }).eq('cnpj', cnpj);
-            carregarTarefas();
-        }
-
-        carregarTarefas();
+        // Início
+        mudarTela('agenda');
     </script>
 </body>
 </html>
